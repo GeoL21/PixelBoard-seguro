@@ -2,17 +2,11 @@ rootProject.name = "pixelboard-patches"
 
 pluginManagement {
     repositories {
+        // fork-seguro: el plugin de Morphe y sus dependencias (morphe-patcher, smali, ARSCLib)
+        // se compilan desde el codigo fuente y se publican en mavenLocal. Sin jitpack ni GitHub Packages.
+        mavenLocal()
         gradlePluginPortal()
         google()
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/MorpheApp/registry")
-            credentials {
-                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
-                password = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
-            }
-        }
-        maven { url = uri("https://jitpack.io") }
     }
 }
 

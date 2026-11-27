@@ -896,7 +896,7 @@ public final class GboardAiWritingToolsRuntimeLoggingTest {
     }
 
     @Test
-    public void defaultPreferencesInitializeAutoPasteAndScreenshotKeys() throws Exception {
+    public void defaultPreferencesInitializeAutoPasteWithoutPreGrantingConsent() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         SharedPreferences prefs =
                 android.preference.PreferenceManager.getDefaultSharedPreferences(context);
@@ -906,9 +906,18 @@ public final class GboardAiWritingToolsRuntimeLoggingTest {
         Context resolved = GboardAiWritingToolsRuntime.resolveContext();
         Assert.assertNotNull(resolved);
         Assert.assertTrue(prefs.getBoolean("enable_auto_paste_chips", false));
-        Assert.assertTrue(prefs.getBoolean("enable_screenshot_in_clipboard", false));
-        Assert.assertTrue(prefs.getBoolean("clipboard_screenshot_enabled_at_least_once", false));
-        Assert.assertTrue(prefs.getBoolean("enable_entity_extraction", false));
+        // fork-seguro: los consentimientos quedan en manos de Gboard y del usuario.
+        for (String key : new String[] {
+                "enable_screenshot_in_clipboard",
+                "clipboard_screenshot_enabled_at_least_once",
+                "enable_entity_extraction",
+                "jarvis_consent_history",
+                "pref_key_writing_tools_opt_in",
+                "pref_key_writing_tools_screen_context_opt_in",
+                "pref_key_writing_tools_screen_context_opt_in_v1",
+                "pref_key_writing_tools_enable_pi_override"}) {
+            Assert.assertFalse(key, prefs.contains(key));
+        }
     }
 
     private static final class MinCharNumLimitFlagReceiver {
