@@ -33,3 +33,6 @@ scratch/
 *.jks
 *.rve
 *.apk
+output/*
+!output/.gitkeep
+__pycache__/

@@ -1,0 +1,18 @@
+// Publica ARSCLib con las coordenadas que usa JitPack, para resolverlo desde mavenLocal.
+allprojects {
+    apply plugin: 'maven-publish'
+    afterEvaluate {
+        publishing {
+            publications {
+                ['arsclib', 'ARSCLib'].each { aid ->
+                    create(aid, MavenPublication) {
+                        groupId = 'com.github.REAndroid'
+                        artifactId = aid
+                        version = 'a28c6fb2a7'
+                        from components.java
+                    }
+                }
+            }
+        }
+    }
+}

@@ -152,32 +152,30 @@ def sanitize_apk(target_apk, input_apk, keystore_path):
     apksigner = find_sdk_tool('apksigner')
 
     if not zipalign or not apksigner:
-        print(f"⚠️ Warning: zipalign ({zipalign}) or apksigner ({apksigner}) not found. Moving temp APK in place.")
-        shutil.move(temp_apk, target_apk)
-        return
+        print(f"❌ zipalign ({zipalign}) or apksigner ({apksigner}) not found.")
+        sys.exit(1)
 
     # Run zipalign
     align_cmd = [zipalign, '-f', '-p', '4', temp_apk, aligned_apk]
     res = subprocess.run(align_cmd, capture_output=True, text=True)
     if res.returncode != 0:
         print(f"❌ zipalign failed: {res.stderr}")
-        shutil.move(temp_apk, target_apk)
-        return
+        sys.exit(1)
 
     # Run apksigner
     sign_cmd = [
         apksigner, 'sign',
         '--ks', keystore_path,
-        '--ks-pass', 'pass:pixelboard',
-        '--key-pass', 'pass:pixelboard',
-        '--ks-key-alias', 'pixelboard',
+        # fork-seguro: la contrasena y el alias llegan por variables de entorno, nunca escritos aqui.
+        '--ks-pass', 'env:PIXELBOARD_KEYSTORE_PASS',
+        '--key-pass', 'env:PIXELBOARD_KEYSTORE_PASS',
+        '--ks-key-alias', os.environ.get('PIXELBOARD_KEY_ALIAS', 'pixelboard'),
         aligned_apk
     ]
     res = subprocess.run(sign_cmd, capture_output=True, text=True)
     if res.returncode != 0:
         print(f"❌ apksigner failed: {res.stderr}")
-        shutil.move(temp_apk, target_apk)
-        return
+        sys.exit(1)
 
     # Verify signature
     res = subprocess.run([apksigner, 'verify', aligned_apk], capture_output=True, text=True)
@@ -188,7 +186,7 @@ def sanitize_apk(target_apk, input_apk, keystore_path):
             os.remove(temp_apk)
     else:
         print(f"❌ Verification failed: {res.stderr}")
-        shutil.move(temp_apk, target_apk)
+        sys.exit(1)
 
 if __name__ == '__main__':
     if len(sys.argv) < 4:

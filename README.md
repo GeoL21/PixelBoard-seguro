@@ -1,3 +1,39 @@
+# PixelBoard — fork seguro
+
+Fork de [PixelBoard](https://github.com/Akshayykadam/PixelBoard) (de Akshay Kadam) pensado para
+compilarse y verificarse de punta a punta, sin binarios de terceros ni conexiones añadidas.
+
+**Cambios respecto al original**
+
+- **Sin actualizador**: se eliminó el código que consultaba GitHub y descargaba/instalaba APKs,
+  junto con el permiso `REQUEST_INSTALL_PACKAGES`.
+- **Writing Tools**: por defecto procesa en el dispositivo (AICore) y respeta la elección del
+  usuario; ya no redirige al servidor de pruebas `staging-gboard-imagen-pa.sandbox.googleapis.com`
+  ni preconcede consentimientos (contexto de pantalla, capturas, extracción de entidades).
+- **Puente de depuración cerrado**: el bypass de firma (necesario para que Gboard arranque con
+  otra firma) dejaba abierto `WebDebugBridgeContentProvider`; ahora no se exporta.
+- **Sin binarios precompilados**: se quitaron los `.mpp`, `patcher.jar`, keystores y el dex de
+  extensiones. Morphe y sus dependencias se compilan desde su código fuente (`tools/build-deps.sh`),
+  sin JitPack ni GitHub Packages.
+- **Tu propia firma**: nada de claves con contraseña fija; el parcheo se hace sin red (`unshare -rn`).
+
+La telemetría propia de Gboard (Google) no se modifica.
+
+**Compilar**
+
+```bash
+tools/build-deps.sh                       # una vez: compila Morphe y sus herramientas
+keytool -genkeypair -storetype PKCS12 -keystore ~/.local/share/pixelboard-fork/geol-pixelboard.p12 \
+        -alias geol -keyalg RSA -keysize 4096 -validity 10950   # una vez: tu clave
+./build.sh <carpeta con base.apk y splits | gboard.apks>
+adb install -r output/PixelBoard-seguro.apk
+```
+
+Para sacar Gboard del teléfono: `adb shell pm path com.google.android.inputmethod.latin` y
+`adb pull` de cada ruta a una carpeta.
+
+---
+
 <div align="center">
 
 # PixelBoard
