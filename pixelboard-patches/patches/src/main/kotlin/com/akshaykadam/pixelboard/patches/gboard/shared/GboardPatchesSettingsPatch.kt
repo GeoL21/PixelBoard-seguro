@@ -173,6 +173,16 @@ internal fun applyGboardPatchesSettings(
     provider.setAndroidAttribute("exported", "false")
     provider.setAndroidAttribute("grantUriPermissions", "true")
 
+    // fork-seguro: el bypass de firma hace que SignatureUtils acepte cualquier firma, y
+    // WebDebugBridgeContentProvider (exportado) solo protege su puente de depuracion con esa
+    // comprobacion. Se deja de exportar para que ninguna otra app pueda usarlo.
+    val debugBridges = application.childElements("provider").filter {
+        it.getAttributeNS(ANDROID_NS, "name") == GBOARD_WEB_DEBUG_BRIDGE_PROVIDER_CLASS ||
+            it.getAttribute("android:name") == GBOARD_WEB_DEBUG_BRIDGE_PROVIDER_CLASS
+    }.toList()
+    check(debugBridges.isNotEmpty()) { "WebDebugBridgeContentProvider not found in manifest" }
+    debugBridges.forEach { it.setAndroidAttribute("exported", "false") }
+
     settingsDocuments.forEach { document ->
         val root = document.documentElement
         val candidateEntries = root.childElements().flatMap { parent ->
@@ -583,6 +593,8 @@ internal const val GBOARD_SPELL_CHECKER_XML_PATH = "res/xml/spell_checker.xml"
 
 internal const val GBOARD_PATCHES_SETTINGS_ACTIVITY_CLASS =
     "com.akshaykadam.pixelboard.extension.settings.GboardPatchesSettingsActivity"
+internal const val GBOARD_WEB_DEBUG_BRIDGE_PROVIDER_CLASS =
+    "com.google.android.libraries.inputmethod.webdebugbridge.WebDebugBridgeContentProvider"
 internal const val GBOARD_PATCHES_SETTINGS_PROVIDER_CLASS =
     "com.akshaykadam.pixelboard.extension.settings.GboardPatchesSettingsProvider"
 internal const val GBOARD_PATCHES_SETTINGS_PROVIDER_AUTHORITY_SUFFIX = ".gboard_patches"
