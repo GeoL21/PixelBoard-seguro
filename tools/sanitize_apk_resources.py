@@ -61,7 +61,6 @@ PIXELBOARD_MARKERS = [
     b'gboard_patches',
     b'akshaykadam',
     b'GboardPatchesSettingsActivity',
-    b'PixelBoardUpdateActivity',
 ]
 
 def resolve_target_resource_paths(input_apk, aapt2_path):

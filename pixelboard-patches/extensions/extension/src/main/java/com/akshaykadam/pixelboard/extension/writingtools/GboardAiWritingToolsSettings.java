@@ -22,7 +22,7 @@ public final class GboardAiWritingToolsSettings {
     public static final boolean DEFAULT_ENABLED = true;
     public static final boolean DEFAULT_ALL_KEYBOARDS = true;
     public static final boolean DEFAULT_V2_ENABLED = false;
-    public static final String DEFAULT_BACKEND_TYPE = BACKEND_GBOARD_SERVER;
+    public static final String DEFAULT_BACKEND_TYPE = BACKEND_PRIVATE_INFERENCE_AICORE;
 
     private GboardAiWritingToolsSettings() {
     }
@@ -73,8 +73,9 @@ public final class GboardAiWritingToolsSettings {
             editor.putBoolean(PREF_KEY_ALL_KEYBOARDS, DEFAULT_ALL_KEYBOARDS);
             editor.putBoolean("pref_defaults_migrated_v3", true);
         }
-        if (!DEFAULT_BACKEND_TYPE.equals(preferences.getString(PREF_KEY_BACKEND_TYPE, null))
-                || !preferences.getBoolean(PREF_KEY_BACKEND_RESET_MIGRATED, false)) {
+        // fork-seguro: respetar la eleccion del usuario; solo fijar el valor por defecto
+        // (procesamiento en el dispositivo) si nunca se ha elegido.
+        if (!preferences.contains(PREF_KEY_BACKEND_TYPE)) {
             if (editor == null) {
                 editor = preferences.edit();
             }
@@ -193,10 +194,12 @@ public final class GboardAiWritingToolsSettings {
 
     public static String sanitizeBackendType(String backendType) {
         if (BACKEND_PRIVATE_INFERENCE_AICORE.equals(backendType)
-                || BACKEND_PRIVATE_INFERENCE_ASTREA.equals(backendType)) {
+                || BACKEND_PRIVATE_INFERENCE_ASTREA.equals(backendType)
+                || BACKEND_GBOARD_SERVER.equals(backendType)) {
             return backendType;
         }
-        return BACKEND_GBOARD_SERVER;
+        // fork-seguro: valores ausentes o desconocidos vuelven al dispositivo, no al servidor.
+        return DEFAULT_BACKEND_TYPE;
     }
 
     public static Snapshot snapshot(Context context) {

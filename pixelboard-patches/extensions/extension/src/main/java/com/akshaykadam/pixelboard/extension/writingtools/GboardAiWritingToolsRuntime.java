@@ -383,8 +383,6 @@ public final class GboardAiWritingToolsRuntime {
             "gboard_imagen_api_host";
     static final String FLAG_WRITING_HELPER_VOICE_INPUT_MODEL_VERSION =
             "writing_helper_voice_input_model_version";
-    static final String PROD_GBOARD_IMAGEN_SERVER_TARGET =
-            "staging-gboard-imagen-pa.sandbox.googleapis.com";
 
     // Clipboard suggestion chips preference keys
     static final String PREF_KEY_ENABLE_AUTO_PASTE_CHIPS =
@@ -603,11 +601,6 @@ public final class GboardAiWritingToolsRuntime {
                     && originalResult instanceof Long) {
                 return ENFORCED_WRITING_HELPER_INPUT_WORDS_LIMIT;
             }
-            if ((FLAG_WRITING_HELPER_SERVER_TARGET.equals(flagName)
-                    || FLAG_GBOARD_IMAGEN_API_HOST.equals(flagName))
-                    && originalResult instanceof String) {
-                return PROD_GBOARD_IMAGEN_SERVER_TARGET;
-            }
             if ((FLAG_ENABLED_OCR_LANGUAGE_TAGS.equals(flagName)
                     || FLAG_FAST_ACCESS_BAR_APP_WHITELIST.equals(flagName)
                     || FLAG_ENABLE_EMOJIFY_LANGUAGE_TAGS.equals(flagName)
@@ -771,10 +764,6 @@ public final class GboardAiWritingToolsRuntime {
                 && GboardAiWritingToolsSettings.BACKEND_GBOARD_SERVER.equals(
                         settings.backendType)
                 && originalResult instanceof String) {
-            if (FLAG_WRITING_HELPER_SERVER_TARGET.equals(flagName)
-                    || FLAG_GBOARD_IMAGEN_API_HOST.equals(flagName)) {
-                return PROD_GBOARD_IMAGEN_SERVER_TARGET;
-            }
             if (FLAG_WRITING_HELPER_MODEL_VERSION.equals(flagName)
                     || FLAG_WRITING_HELPER_VOICE_INPUT_MODEL_VERSION.equals(flagName)) {
                 return PROOFREAD_MODEL_CONFIG;
@@ -1091,39 +1080,6 @@ public final class GboardAiWritingToolsRuntime {
             if (!prefs.contains(PREF_KEY_ENABLE_AUTO_PASTE_CHIPS)) {
                 if (editor == null) editor = prefs.edit();
                 editor.putBoolean(PREF_KEY_ENABLE_AUTO_PASTE_CHIPS, true);
-            }
-            if (!prefs.contains(PREF_KEY_ENABLE_SCREENSHOT_IN_CLIPBOARD)) {
-                if (editor == null) editor = prefs.edit();
-                editor.putBoolean(PREF_KEY_ENABLE_SCREENSHOT_IN_CLIPBOARD, true);
-            }
-            if (!prefs.contains(PREF_KEY_CLIPBOARD_SCREENSHOT_ENABLED_AT_LEAST_ONCE)) {
-                if (editor == null) editor = prefs.edit();
-                editor.putBoolean(PREF_KEY_CLIPBOARD_SCREENSHOT_ENABLED_AT_LEAST_ONCE, true);
-            }
-            if (!prefs.contains(PREF_KEY_ENABLE_ENTITY_EXTRACTION)) {
-                if (editor == null) editor = prefs.edit();
-                editor.putBoolean(PREF_KEY_ENABLE_ENTITY_EXTRACTION, true);
-            }
-            if (!prefs.contains(PREF_KEY_JARVIS_CONSENT_HISTORY)) {
-                if (editor == null) editor = prefs.edit();
-                editor.putString(PREF_KEY_JARVIS_CONSENT_HISTORY, "Granted (Form)");
-            }
-            if (!prefs.contains(PREF_KEY_WRITING_TOOLS_OPT_IN)) {
-                if (editor == null) editor = prefs.edit();
-                editor.putBoolean(PREF_KEY_WRITING_TOOLS_OPT_IN, true);
-            }
-            if (!prefs.contains(PREF_KEY_WRITING_TOOLS_SCREEN_CONTEXT_OPT_IN)) {
-                if (editor == null) editor = prefs.edit();
-                editor.putBoolean(PREF_KEY_WRITING_TOOLS_SCREEN_CONTEXT_OPT_IN, true);
-            }
-            if (!prefs.contains(PREF_KEY_WRITING_TOOLS_SCREEN_CONTEXT_OPT_IN_V1)) {
-                if (editor == null) editor = prefs.edit();
-                editor.putBoolean(PREF_KEY_WRITING_TOOLS_SCREEN_CONTEXT_OPT_IN_V1, true);
-            }
-            if (!prefs.contains(PREF_KEY_WRITING_TOOLS_ENABLE_PI_OVERRIDE)
-                    || !prefs.getBoolean(PREF_KEY_WRITING_TOOLS_ENABLE_PI_OVERRIDE, true)) {
-                if (editor == null) editor = prefs.edit();
-                editor.putBoolean(PREF_KEY_WRITING_TOOLS_ENABLE_PI_OVERRIDE, true);
             }
             if (editor != null) {
                 editor.commit();

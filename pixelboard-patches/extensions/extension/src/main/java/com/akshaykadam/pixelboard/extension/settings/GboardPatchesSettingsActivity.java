@@ -107,8 +107,6 @@ import java.util.concurrent.RejectedExecutionException;
 import com.akshaykadam.pixelboard.extension.R;
 import com.akshaykadam.pixelboard.extension.BuildConfig;
 import com.akshaykadam.pixelboard.extension.settings.keyboardpreview.GboardKeyboardPreviewController;
-import com.akshaykadam.pixelboard.extension.updater.PixelBoardUpdateFeature;
-import com.akshaykadam.pixelboard.extension.updater.PixelBoardUpdateManager;
 
 public final class GboardPatchesSettingsActivity extends Activity
         implements GboardPatchesSettingsContract.Host {
@@ -156,8 +154,6 @@ public final class GboardPatchesSettingsActivity extends Activity
     private static final String DOCUMENT_PICKER_FAILED = "Unable to open file picker.";
     private static final String DOCUMENT_WRITE_FAILED = "Failed to export file.";
     private static final String DOCUMENT_READ_FAILED = "Failed to import file.";
-    public static final String ACTION_UPDATES =
-            "com.akshaykadam.pixelboard.action.UPDATES";
     private boolean standaloneFeatureMode;
     private Palette palette;
     private FrameLayout toolbarView;
@@ -2942,24 +2938,7 @@ public final class GboardPatchesSettingsActivity extends Activity
         if (intent == null) {
             return false;
         }
-        if (ACTION_UPDATES.equals(intent.getAction())) {
-            standaloneFeatureMode = true;
-            for (GboardPatchesSettingsContract.Feature feature : features) {
-                if (feature instanceof PixelBoardUpdateFeature) {
-                    List<GboardPatchesSettingsContract.Feature> path =
-                            Collections.singletonList(feature);
-                    runOnUiThread(() -> {
-                        scrollState.resetForDirectPath(0);
-                        requestScrollPositionOnNextScreenApply(0);
-                        applyOrchestration(settingsOrchestrator.accept(
-                                GboardPatchesSettingsOrchestrator.Event.replacePath(path)));
-                    });
-                    return true;
-                }
-            }
-        } else {
-            standaloneFeatureMode = false;
-        }
+        standaloneFeatureMode = false;
         if (restoreNavigationPathFromIntent(intent)) {
             return true;
         }

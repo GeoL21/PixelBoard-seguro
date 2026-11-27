@@ -869,21 +869,21 @@ public final class GboardAiWritingToolsRuntimeLoggingTest {
     }
 
     @Test
-    public void writingHelperServerTargetEnforcesProduction() throws Exception {
+    public void writingHelperServerTargetIsNotRedirected() throws Exception {
         WritingHelperServerTargetFlagReceiver receiver =
                 new WritingHelperServerTargetFlagReceiver();
         Object enforced = GboardAiWritingToolsRuntime.applyOverriddenFlagValue(
                 receiver, "other-host.googleapis.com");
-        Assert.assertEquals("staging-gboard-imagen-pa.sandbox.googleapis.com", enforced);
+        Assert.assertEquals("other-host.googleapis.com", enforced);
     }
 
     @Test
-    public void gboardImagenApiHostEnforcesProduction() throws Exception {
+    public void gboardImagenApiHostIsNotRedirected() throws Exception {
         GboardImagenApiHostFlagReceiver receiver =
                 new GboardImagenApiHostFlagReceiver();
         Object enforced = GboardAiWritingToolsRuntime.applyOverriddenFlagValue(
                 receiver, "other-host.googleapis.com");
-        Assert.assertEquals("staging-gboard-imagen-pa.sandbox.googleapis.com", enforced);
+        Assert.assertEquals("other-host.googleapis.com", enforced);
     }
 
     @Test
